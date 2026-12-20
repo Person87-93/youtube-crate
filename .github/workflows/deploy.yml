@@ -27,8 +27,7 @@ jobs:
       - run: npm run build
         env:
           # Set under Settings › Secrets and variables › Actions › Variables.
-          VITE_SPOTIFY_CLIENT_ID: ${{ vars.SPOTIFY_CLIENT_ID }}
-          VITE_CRATE_PLAYLIST: ${{ vars.CRATE_PLAYLIST || 'Crate' }}
+          VITE_YOUTUBE_API_KEY: ${{ vars.YOUTUBE_API_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
