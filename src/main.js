@@ -20,6 +20,33 @@ let loop = false, shuffle = localStorage.getItem('crate.shuffle') !== 'off';
 let scrub = null, scrubRot = 0, query = '';
 const SECONDS_PER_TURN = 10;
 const played = new Set();
+const PLAYLIST_STORAGE_KEY = 'youtube-crate.loaded-playlist';
+
+function savePlaylistState(value) {
+  try {
+    if (!value) localStorage.removeItem(PLAYLIST_STORAGE_KEY);
+    else {
+      const items = value.items.map(({ id, t, a, y, art, small, channelId }) => ({ id, t, a, y, art, small, channelId }));
+      localStorage.setItem(PLAYLIST_STORAGE_KEY, JSON.stringify({ id: value.id, name: value.name, items, truncated: Boolean(value.truncated) }));
+    }
+  } catch {
+    notice('This playlist could not be saved in browser storage. It may be too large or site storage may be disabled.');
+  }
+}
+
+function restorePlaylistState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PLAYLIST_STORAGE_KEY) || 'null');
+    if (!saved || !Array.isArray(saved.items) || !saved.items.length) return false;
+    playlist = { id: saved.id || '', name: saved.name || 'Saved YouTube playlist', items: saved.items, truncated: Boolean(saved.truncated) };
+    records = saved.items;
+    S.active = 0; S.playing = -1; S.on = false; S.music = false;
+    return true;
+  } catch {
+    localStorage.removeItem(PLAYLIST_STORAGE_KEY);
+    return false;
+  }
+}
 const set = (patch) => { Object.assign(S, patch); render(); };
 const keyOf = (r) => r.id || r.t;
 const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -303,7 +330,7 @@ async function searchYouTube() {
   notice('Searching YouTube…');
   try {
     const result = await yt.searchVideos(term, { maxResults: 24 });
-    query = ''; $('search').value = ''; playlist = null;
+    query = ''; $('search').value = ''; playlist = null; savePlaylistState(null);
     records = order(result.items); S.active = 0; S.playing = -1; S.on = false; S.music = false;
     build(); setSub(); notice(result.items.length ? '' : 'No videos found for that search.');
   } catch (e) { notice(e.message || 'YouTube search failed.'); }
@@ -317,7 +344,7 @@ async function importPlaylist() {
   notice('Loading public playlist…');
   try {
     const result = await yt.getPublicPlaylist(id, { maxPages: 20 });
-    playlist = result; query = ''; $('search').value = '';
+    playlist = result; savePlaylistState(result); query = ''; $('search').value = '';
     records = order(result.items); S.active = 0; S.playing = -1; S.on = false; S.music = false;
     build(); setSub();
     notice(result.truncated ? 'Loaded the first 1,000 videos. This playlist has more.' : result.items.length ? '' : 'That playlist did not return any playable public videos.');
@@ -333,7 +360,12 @@ function setSub() {
 
 async function init() {
   wireInput();
-  records = order(DEMO); build(); setSub();
+  if (restorePlaylistState()) {
+    build(); setSub();
+    notice('Restored your previously loaded playlist from this browser.');
+  } else {
+    records = order(DEMO); build(); setSub();
+  }
   try {
     playerReady = yt.createPlayer($('youtube-player'), {
       onStateChange: (state) => {
