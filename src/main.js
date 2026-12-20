@@ -187,6 +187,53 @@ setInterval(() => {
 }, 500);
 
 function wireInput() {
+  const settings = $('api-settings');
+  const keyInput = $('api-key');
+  const keyStatus = $('api-key-status');
+  const updateKeyStatus = () => {
+    keyStatus.textContent = yt.hasBrowserApiKey()
+      ? 'A browser API key is saved on this device.'
+      : yt.configured ? 'Using the API key supplied by the site configuration.' : 'No API key configured yet.';
+  };
+  $('api-settings-open').addEventListener('click', () => {
+    keyInput.value = '';
+    updateKeyStatus();
+    settings.showModal();
+    keyInput.focus();
+  });
+  $('api-settings-close').addEventListener('click', () => settings.close());
+  settings.addEventListener('click', (event) => {
+    if (event.target === settings) settings.close();
+  });
+  $('api-settings-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const value = keyInput.value.trim();
+    if (!value) {
+      keyStatus.textContent = 'Paste an API key first. Use Remove key to clear a saved key.';
+      return;
+    }
+    try {
+      yt.setApiKey(value);
+      keyInput.value = '';
+      updateKeyStatus();
+      setSub();
+      notice('API key saved in this browser. You can now search YouTube and import public playlists.');
+      settings.close();
+    } catch (error) {
+      keyStatus.textContent = error.message;
+    }
+  });
+  $('api-key-clear').addEventListener('click', () => {
+    try {
+      yt.setApiKey('');
+      keyInput.value = '';
+      updateKeyStatus();
+      setSub();
+      notice('The browser API key was removed.');
+    } catch (error) {
+      keyStatus.textContent = error.message;
+    }
+  });
   const stage = $('stage');
   stage.addEventListener('wheel', (e) => {
     e.preventDefault(); const t = Date.now(); lastMove = t;
@@ -234,7 +281,7 @@ function wireInput() {
 
 async function searchYouTube() {
   const term = $('search').value.trim(); if (!term) return;
-  if (!yt.configured) { notice('Add a YouTube API key in the repository Actions variables to enable search and playlist imports.'); return; }
+  if (!yt.configured) { notice('Open API settings and add a YouTube Data API key to enable search and playlist imports.'); return; }
   notice('Searching YouTube…');
   try {
     const result = await yt.searchVideos(term, { maxResults: 24 });
@@ -246,7 +293,7 @@ async function searchYouTube() {
 
 async function importPlaylist() {
   const value = $('playlist-url').value.trim(); if (!value) return;
-  if (!yt.configured) { notice('Add a YouTube API key in the repository Actions variables to enable playlist imports.'); return; }
+  if (!yt.configured) { notice('Open API settings and add a YouTube Data API key to enable playlist imports.'); return; }
   const id = yt.playlistIdFromUrl(value);
   if (!id) { notice('Paste a valid YouTube playlist URL or playlist ID.'); return; }
   notice('Loading public playlist…');
@@ -263,7 +310,7 @@ function setSub() {
   $('sub').textContent = playlist
     ? `${records.length} videos from “${playlist.name}”`
     : yt.configured ? `${records.length} demo records · search YouTube or import a public playlist`
-      : `${records.length} demo records · add an API key to enable YouTube search and playlists`;
+      : `${records.length} demo records · add an API key in API settings to enable YouTube search and playlists`;
 }
 
 async function init() {
