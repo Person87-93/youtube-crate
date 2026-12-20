@@ -15,7 +15,7 @@ function requireKey() {
 
 async function request(path, params = {}) {
   requireKey();
-  const url = new URL(path, API);
+  const url = new URL(String(path).replace(/^\\/+/, ''), API + '/');
   if (url.origin !== API_ORIGIN || !url.pathname.startsWith('/youtube/v3/')) {
     throw new Error('Blocked request outside the YouTube Data API.');
   }
