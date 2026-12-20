@@ -9,6 +9,7 @@ const SCOPES = [
   'user-modify-playback-state', 'user-read-playback-state',
 ].join(' ');
 const API = 'https://api.spotify.com/v1';
+const API_ORIGIN = new URL(API).origin;
 const KEY = 'crate.spotify';
 
 export const configured = !!CLIENT_ID;
@@ -20,7 +21,7 @@ function randomString(n) {
 }
 async function challengeFor(verifier) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');
 }
 
 function saveTokens(d) {
@@ -92,8 +93,18 @@ export async function accessToken() {
 }
 
 export async function api(path, opts = {}, retried = false) {
-  const url = path.startsWith('http') ? path : API + path;
-  const r = await fetch(url, {
+  // Spotify pagination may return absolute next-page URLs. Only ever attach the
+  // bearer token to HTTPS requests under Spotify's official Web API origin.
+  const url = new URL(path, API);
+  if (
+    url.protocol !== 'https:' ||
+    url.origin !== API_ORIGIN ||
+    (url.pathname !== '/v1' && !url.pathname.startsWith('/v1/'))
+  ) {
+    throw new Error('Blocked request outside the Spotify Web API');
+  }
+
+  const r = await fetch(url.toString(), {
     ...opts,
     headers: { Authorization: 'Bearer ' + (await accessToken()), 'Content-Type': 'application/json', ...(opts.headers || {}) },
   });
