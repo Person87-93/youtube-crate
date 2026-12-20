@@ -187,6 +187,24 @@ setInterval(() => {
 }, 500);
 
 function wireInput() {
+  document.addEventListener('keydown', (event) => {
+    if (event.key.toLowerCase() !== 'f' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if ($('api-settings').open) return;
+    event.preventDefault();
+    const frame = document.querySelector('.youtube-frame');
+    if (!frame) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => notice('Could not exit fullscreen.'));
+      return;
+    }
+    if (!frame.requestFullscreen) {
+      notice('Fullscreen is not supported by this browser.');
+      return;
+    }
+    frame.requestFullscreen().catch(() => notice('Could not enter fullscreen. Try pressing F again.'));
+  });
   const settings = $('api-settings');
   const keyInput = $('api-key');
   const keyStatus = $('api-key-status');
