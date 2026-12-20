@@ -3,14 +3,37 @@
 
 const API = 'https://www.googleapis.com/youtube/v3';
 const API_ORIGIN = new URL(API).origin;
-const API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY || '';
+const ENV_API_KEY = import.meta.env.VITE_YOUTUBE_API_KEY || '';
+const STORAGE_KEY = 'youtube-crate.api-key';
 const cache = new Map();
 let iframeApi = null;
+let API_KEY = (() => {
+  try { return localStorage.getItem(STORAGE_KEY) || ENV_API_KEY; }
+  catch { return ENV_API_KEY; }
+})();
+export let configured = Boolean(API_KEY);
 
-export const configured = Boolean(API_KEY);
+export function setApiKey(value) {
+  const next = String(value || '').trim();
+  API_KEY = next;
+  configured = Boolean(next);
+  cache.clear();
+  try {
+    if (next) localStorage.setItem(STORAGE_KEY, next);
+    else localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    throw new Error('Your browser would not allow the key to be saved. Check its site storage settings.');
+  }
+  return configured;
+}
+
+export function hasBrowserApiKey() {
+  try { return Boolean(localStorage.getItem(STORAGE_KEY)); }
+  catch { return false; }
+}
 
 function requireKey() {
-  if (!API_KEY) throw new Error('Add a YouTube Data API key to VITE_YOUTUBE_API_KEY to enable search and playlists.');
+  if (!API_KEY) throw new Error('Add a YouTube Data API key in API settings to enable search and playlists.');
 }
 
 async function request(path, params = {}) {
