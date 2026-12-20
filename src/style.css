@@ -126,3 +126,28 @@ button.chip { cursor: pointer; color: var(--text); min-height: 44px; padding: 0 
   .playlist-import { width: 100%; justify-content: stretch; }
   .playlist-import input { flex: 1 1 180px; width: auto; }
 }
+
+
+/* Browser-local API key settings */
+.top-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.settings-trigger { white-space: nowrap; }
+.settings-dialog { width: min(520px, calc(100vw - 32px)); max-width: none; padding: 0; border: 1px solid var(--line); border-radius: 18px; color: var(--text); background: var(--bg-2); box-shadow: 0 24px 80px rgba(0,0,0,.55); }
+.settings-dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(5px); }
+.settings-panel { display: flex; flex-direction: column; gap: 14px; padding: 26px; }
+.settings-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 6px; }
+.settings-heading h2 { font-size: 26px; }
+.eyebrow { margin-bottom: 6px; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .14em; }
+.icon-close { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--text); font-size: 24px; cursor: pointer; }
+.settings-label { font-size: 13px; font-weight: 700; }
+.api-key-input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-3); color: var(--text); font: inherit; }
+.api-key-input:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.settings-help, .settings-warning { font-size: 12px; line-height: 1.6; color: var(--muted); }
+.settings-warning { padding: 12px; border: 1px solid var(--line); border-radius: 10px; color: #D9B98D; }
+.settings-status { min-height: 18px; color: var(--muted); font-size: 12px; }
+.settings-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 4px; }
+.settings-actions .primary { min-height: 44px; height: auto; }
+@media (max-width: 620px) {
+  .top-actions { width: 100%; justify-content: stretch; }
+  .top-actions .playlist-import { flex: 1 1 100%; }
+  .settings-trigger { width: 100%; }
+}

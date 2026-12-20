@@ -12,14 +12,14 @@ The site uses the YouTube Data API v3 for search and public playlist metadata, p
 2. Enable **YouTube Data API v3**.
 3. Create an API key and restrict it to the YouTube Data API.
 4. Add an HTTP referrer restriction for the deployed GitHub Pages origin (and localhost while developing).
-5. Copy `.env.example` to `.env.local` and set `VITE_YOUTUBE_API_KEY` for local development. For GitHub Pages, add a repository Actions variable named `YOUTUBE_API_KEY` under **Settings → Secrets and variables → Actions → Variables**. The deploy workflow injects it at build time.
+5. Copy `.env.example` to `.env.local` and set `VITE_YOUTUBE_API_KEY` for local development. For GitHub Pages, you can optionally add a repository Actions variable named `YOUTUBE_API_KEY` under **Settings → Secrets and variables → Actions → Variables**. The website also includes an **API settings** screen where each visitor can enter a key that is saved only in that browser's local storage.
 
 ```sh
 npm install
 npm run dev
 ```
 
-The API key is necessarily visible to browsers in a static GitHub Pages app. Referrer and API restrictions are therefore important. Never put an OAuth client secret in this repository.
+The API key is necessarily visible to browsers when used by a static GitHub Pages app. A key entered in API settings is stored in that browser's local storage and is not uploaded to this project, but it is still visible to scripts and anyone with access to that browser profile. Referrer and API restrictions are therefore important. Never put an OAuth client secret in this repository.
 
 ## API boundaries
 

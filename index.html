@@ -15,9 +15,12 @@
         <h1>YouTube Crate</h1>
         <p class="sub" id="sub">Loading…</p>
       </div>
-      <div class="playlist-import">
-        <input id="playlist-url" type="url" placeholder="YouTube playlist URL or ID" aria-label="YouTube playlist URL or ID">
-        <button class="chip" id="playlist-load" type="button">Load playlist</button>
+      <div class="top-actions">
+        <div class="playlist-import">
+          <input id="playlist-url" type="url" placeholder="YouTube playlist URL or ID" aria-label="YouTube playlist URL or ID">
+          <button class="chip" id="playlist-load" type="button">Load playlist</button>
+        </div>
+        <button class="chip settings-trigger" id="api-settings-open" type="button">API settings</button>
       </div>
     </header>
 
@@ -72,6 +75,26 @@
       </section>
     </div>
   </div>
+  <dialog class="settings-dialog" id="api-settings" aria-labelledby="api-settings-title">
+    <form class="settings-panel" id="api-settings-form">
+      <div class="settings-heading">
+        <div>
+          <p class="eyebrow">YOUTUBE DATA API</p>
+          <h2 id="api-settings-title">API settings</h2>
+        </div>
+        <button class="icon-close" id="api-settings-close" type="button" aria-label="Close settings">×</button>
+      </div>
+      <label class="settings-label" for="api-key">YouTube Data API key</label>
+      <input id="api-key" class="api-key-input" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false">
+      <p class="settings-help">Your key is saved in this browser only. It is used for YouTube search and public playlist imports. It is not uploaded to this project or saved to GitHub.</p>
+      <p class="settings-warning">This is a public website, so a key used here can be inspected by anyone using the site. Restrict it in Google Cloud to the YouTube Data API and your website's HTTP referrer.</p>
+      <div class="settings-status" id="api-key-status" role="status">No browser key saved.</div>
+      <div class="settings-actions">
+        <button class="chip" id="api-key-clear" type="button">Remove key</button>
+        <button class="primary" type="submit">Save API key</button>
+      </div>
+    </form>
+  </dialog>
   <div class="flyer grooves" id="flyer" aria-hidden="true" hidden><div class="label" id="flyer-label"></div></div>
   <script type="module" src="/src/main.js"></script>
 </body>
