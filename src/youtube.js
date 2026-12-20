@@ -15,15 +15,15 @@ export let configured = Boolean(API_KEY);
 
 export function setApiKey(value) {
   const next = String(value || '').trim();
-  API_KEY = next;
-  configured = Boolean(next);
-  cache.clear();
   try {
     if (next) localStorage.setItem(STORAGE_KEY, next);
     else localStorage.removeItem(STORAGE_KEY);
   } catch {
     throw new Error('Your browser would not allow the key to be saved. Check its site storage settings.');
   }
+  API_KEY = next;
+  configured = Boolean(next);
+  cache.clear();
   return configured;
 }
 
