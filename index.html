@@ -15,17 +15,18 @@
         <h1>YouTube Crate</h1>
         <p class="sub" id="sub">Loading…</p>
       </div>
-      <label class="pick" id="pick-wrap" hidden>
-        <span class="muted small">Playlist</span>
-        <select id="pick"></select>
-      </label>
-      <button class="chip" id="connect" type="button" hidden>Connect Spotify</button>
-      <p class="chip" id="who" hidden></p>
+      <div class="playlist-import">
+        <input id="playlist-url" type="url" placeholder="YouTube playlist URL or ID" aria-label="YouTube playlist URL or ID">
+        <button class="chip" id="playlist-load" type="button">Load playlist</button>
+      </div>
     </header>
 
     <div class="layout">
       <section class="crate-col">
-        <input class="search" id="search" type="text" placeholder="Search" aria-label="Search songs" autocomplete="off" spellcheck="false">
+        <div class="search-row">
+          <input class="search" id="search" type="search" placeholder="Filter records or search YouTube" aria-label="Search videos" autocomplete="off" spellcheck="false">
+          <button class="chip" id="search-button" type="button">Search YouTube</button>
+        </div>
         <div class="stage" id="stage">
           <div class="rack" id="rack"></div>
           <div class="crate-front"><div class="handle"></div></div>
@@ -54,6 +55,7 @@
           <div class="arm" id="arm"><div class="arm-rod"></div><div class="arm-head"></div></div>
         </div>
         <div class="card">
+          <div class="youtube-frame"><div id="youtube-player"></div></div>
           <p class="np-title" id="np-title">Nothing on the platter</p>
           <p class="artist" id="np-artist">Pull a record from the crate</p>
           <div class="bar"><div class="bar-fill" id="bar"></div></div>

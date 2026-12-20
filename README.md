@@ -12,7 +12,7 @@ The site uses the YouTube Data API v3 for search and public playlist metadata, p
 2. Enable **YouTube Data API v3**.
 3. Create an API key and restrict it to the YouTube Data API.
 4. Add an HTTP referrer restriction for the deployed GitHub Pages origin (and localhost while developing).
-5. Copy `.env.example` to `.env.local` and set `VITE_YOUTUBE_API_KEY`.
+5. Copy `.env.example` to `.env.local` and set `VITE_YOUTUBE_API_KEY` for local development. For GitHub Pages, add a repository Actions variable named `YOUTUBE_API_KEY` under **Settings → Secrets and variables → Actions → Variables**. The deploy workflow injects it at build time.
 
 ```sh
 npm install
@@ -29,4 +29,4 @@ The API key is necessarily visible to browsers in a static GitHub Pages app. Ref
 - Playback uses YouTube's official embedded player. YouTube controls and any ads served by YouTube remain under YouTube's control.
 - Search requests consume Data API quota. Search results and playlist pages are cached in memory for the current page session.
 
-The original repository is not modified by work in this repository.
+The demo crate can play its included sample videos without an API key. Search and public playlist imports require the restricted API key. The original repository is not modified by work in this repository.
